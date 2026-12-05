@@ -1,12 +1,12 @@
 #pragma once
-// V3.7 Super-Teacher Core — Embedded Weight Blob Chunk 1/5 (RFC1924 Base85, 0-LSB Exact)
+// V5.0-Gen7 Super-Teacher Core -- Embedded Weight Blob Chunk 1/5 (RFC1924 Base85, 0-LSB Exact)
 namespace v37_st {
 inline constexpr const char V37_W_B85_1[] =
     "eIK^INr19G`4WP@FEhlxyVD&#X9`We%+T09;*TP|19zxD_M0ibQ?rM?iU6-Zp0r>-E~=frpv4ltM{!y|(IVSCh!04=6M_}Ka&Pv&"
     "<iJZlx`x?38f@x3wHJXu)*cQ&edq?i>ou*v*Ps)>|3QSk@?QPEyX^wLRW7u>YzYxRKG2H28)hgyTa;NkTSIxiL7nnDc+d>K9DP{7"
     "o8_{+uAoW2X4&&S<wI~jG9ID7st`-Rx6&g&_)#^#RZg2de0yKN@(7kbGU>;@wTL)AXkL!Ifm&?8o+e|yHAJ;OZOA{rzy(pi!W88_"
     "y)>o0!Qr*ONl8yW_gl-pD*x)f#`kf*mOWX%2EC6y&Ku`F(g0RJAG$=p!zxa`tWqAo`tPy6A#+u}TP7<%Jl-U};Mq<-aa5K*6G=qB"
-    "Pdog*D1X<!Z38R6@2RA|)VOayk2Ki53%FOmH70bv=2tJjZB(beB2fK3Y7#uWySP0*Ine??_#5rI&2tz(@M*R_9mh|<UBMQ=o+E(2"
+    "Pdog*D1X<!Z38R6@2RA|)VOayk2Ki53%FOmH70bv=2tJjZB(beB2fK3Y7#uWySP0*Ine?" "?_#5rI&2tz(@M*R_9mh|<UBMQ=o+E(2"
     "mAOg2PqE6rGgGoYhu?+1|E@2;MVn(jgBXatUh(`s>Fp#yqGH^>(X9tQO~4bsyJ6cqbG~f9@q&21@erQA1dU0)IenEsF|m)o+z_k2"
     "1yb5S?ysi4Z$$#Wy{Vu+>C~IQ?n6Gl#)V_Q#ClV|E2G)I3+u|iA<Qj44I0wE8l#QADPK@N(%>e(_vCTDw?;I+rJk)m@qeei`SZ0u"
     "ZT&Pp0Z&@KAp@Dc|6H6ti%#A?Oct*`B?Az?zD$fh2hNGUG@Noh4aBm%4T|PHT7x$|P^Oc=$&o(3<qXBVfzK~LRfb7FOgHI1q1hF_"

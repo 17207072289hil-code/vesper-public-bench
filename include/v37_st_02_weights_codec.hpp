@@ -1,5 +1,5 @@
 #pragma once
-// V3.7 Super-Teacher Core — Part 02: RFC1924 Base85 Weight Codec & CRC32 Verification
+// V5.0-Gen7 Super-Teacher Core -- Part 02: RFC1924 Base85 Weight Codec & CRC32 Verification
 
 namespace v37_st {
 
@@ -19,7 +19,7 @@ constexpr int P11_H1      = 96;
 constexpr int P11_H2      = 64;
 constexpr int P11_BKT     = 6;
 
-constexpr uint32_t V37_WEIGHTS_CRC32 = 0x4811F0EDu;
+constexpr uint32_t V37_WEIGHTS_CRC32 = 0x3C9D8070u;
 constexpr std::size_t V37_WEIGHTS_BYTES = 106136u;
 
 alignas(64) inline float   POL_W1_T[28][64]{};
@@ -77,7 +77,7 @@ inline void decode_v37_weights() {
                 const unsigned char ch = static_cast<unsigned char>(s[i + static_cast<std::size_t>(k)]);
                 const int v = (ch < 128u) ? static_cast<int>(lut[ch]) : -1;
                 if (v < 0) {
-                    std::fprintf(stderr, "[FATAL] Invalid Base85 char in V3.7 weight blob\n");
+                    std::fprintf(stderr, "[FATAL] Invalid Base85 char in V5.0-Gen7 weight blob\n");
                     std::abort();
                 }
                 acc = acc * 85u + static_cast<uint32_t>(v);

@@ -181,7 +181,7 @@ inline void append_sample_jsonl(std::string& out, uint64_t gid, uint64_t pair_id
         "\"own\":[%llu,%llu],\"tr\":[%llu,%llu],\"ob\":%llu,\"ov\":%llu,"
         "\"pos\":[%d,%d],\"sp\":[%d,%d],\"e\":[%d,%d],\"st\":[%u,%u],"
         "\"v\":%.5f,\"v_nn\":%.5f,\"z\":%.1f,\"td\":%d,\"ed\":%d,\"ctd\":%d,\"ced\":%d,\"a\":%u,"
-        "\"pol\":[%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f],\"teacher\":\"v37_st\"}\n",
+        "\"pol\":[%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f],\"teacher\":\"v5_gen7_st\"}\n",
         static_cast<unsigned long long>(gid),
         static_cast<unsigned long long>(pair_id),
         swap_flag,
@@ -349,7 +349,7 @@ inline int run_self_test() {
         return 1;
     }
     std::printf(
-        "{\"self_test\":\"PASS\",\"teacher\":\"v37_st\",\"simd\":\"%s\",\"games\":2,"
+        "{\"self_test\":\"PASS\",\"teacher\":\"v5_gen7_st\",\"simd\":\"%s\",\"games\":2,"
         "\"positions\":%llu,\"exact_positions\":%llu,\"mcts_nodes\":%llu,\"exact_nodes\":%llu}\n",
         active_simd_tier(),
         static_cast<unsigned long long>(g0.positions + g1.positions),
@@ -517,7 +517,7 @@ inline int run_v37_super_teacher_main(int argc, char** argv) {
     const std::string digest = sha.hex_digest();
 
     std::printf(
-        "{\"games\":%llu,\"pairs\":%llu,\"seed\":%llu,\"threads\":%d,\"teacher\":\"v37_st\","
+        "{\"games\":%llu,\"pairs\":%llu,\"seed\":%llu,\"threads\":%d,\"teacher\":\"v5_gen7_st\","
         "\"simd\":\"%s\",\"deep_nodes\":%u,\"fast_nodes\":%u,\"pcr_prob\":%.3f,\"exact_rem\":%d,"
         "\"positions\":%llu,\"deep_positions\":%llu,\"exact_positions\":%llu,"
         "\"mcts_nodes\":%llu,\"exact_nodes\":%llu,\"p0_wins\":%llu,\"p1_wins\":%llu,\"draws\":%llu,"
