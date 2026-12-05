@@ -54,9 +54,10 @@ struct FastTTEntry {
     float    lb;
     float    ub;
     uint16_t gen;
+    uint8_t  best_a;
+    uint8_t  best_b;
     uint8_t  rem;
-    uint8_t  flag;
-    uint32_t pad;
+    uint8_t  pad[3];
 };
 static_assert(sizeof(FastTTEntry) == 24, "FastTTEntry must be 24 bytes");
 
