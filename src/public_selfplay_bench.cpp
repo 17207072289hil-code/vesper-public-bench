@@ -1,18 +1,7 @@
-// =============================================================================
-// public_selfplay_bench.cpp — Modular Entry Point (AMD EPYC Zen Turbo v2)
-// Fixed-Node True Engine Self-Play (CRC 0x395CFCB8, 100% Bit-Identical)
-// =============================================================================
-#include "../include/fn_sp_01_rules.hpp"
-#include "../include/fn_sp_02_nnue_types.hpp"
-#include "../include/fn_sp_03_nnue_simd.hpp"
-#include "../include/fn_sp_04_nnue_eval.hpp"
-#include "../include/fn_sp_w01.hpp"
-#include "../include/fn_sp_w02.hpp"
-#include "../include/fn_sp_w03.hpp"
-#include "../include/fn_sp_05_mcgs_sprm.hpp"
-#include "../include/fn_sp_06_endgame_mcts_zen.hpp"
-#include "../include/fn_sp_07_selfplay_io_zen.hpp"
+// Public 4-Way Self-Play Benchmark Entrypoint — V3.7 Native Super-Teacher Core
+// Fixed-Node 512/1024 MCTS + KataGo PCR + Exact Rem3 Anchor (Zero External Deps)
+#include "../include/v37_st_00_all.hpp"
 
 int main(int argc, char** argv) {
-    return vesper_selfplay::run_public_fixed_node_main(argc, argv);
+    return v37_st::run_v37_super_teacher_main(argc, argv);
 }
