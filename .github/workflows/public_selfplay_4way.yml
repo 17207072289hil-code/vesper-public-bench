@@ -35,4 +35,3 @@ jobs:
             shard_${{ matrix.shard }}.sha256
             summary_${{ matrix.shard }}.txt
           retention-days: 7
-concurrency: 
