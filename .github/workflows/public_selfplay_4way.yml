@@ -4,10 +4,10 @@ on:
     inputs:
       games_per_shard:
         description: "Games per shard (4 shards total)"
-        default: "10000"
+        default: "50000"
         required: true
 permissions:
-  contents: read
+  contents: write
 jobs:
   selfplay_4way:
     runs-on: ubuntu-24.04
@@ -35,3 +35,21 @@ jobs:
             shard_${{ matrix.shard }}.sha256
             summary_${{ matrix.shard }}.txt
           retention-days: 7
+  publish_release:
+    needs: [selfplay_4way]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: selfplay-shard-*
+          path: release_pkg
+          merge-multiple: true
+      - name: Publish Public Release for Auto-Pull
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd release_pkg
+          cat shard_*.sha256 > SHA256SUMS.txt
+          TAG="selfplay-${{ github.run_number }}"
+          gh release create "$TAG" shard_*.jsonl.gz SHA256SUMS.txt summary_*.txt --title "Self-Play Batch $TAG" --notes "Automated 16-core verified self-play batch"
