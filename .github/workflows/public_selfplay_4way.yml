@@ -51,5 +51,5 @@ jobs:
         run: |
           cd release_pkg
           cat shard_*.sha256 > SHA256SUMS.txt
-          TAG="selfplay-${{ github.run_number }}"
-          gh release create "$TAG" shard_*.jsonl.gz SHA256SUMS.txt summary_*.txt --title "Self-Play Batch $TAG" --notes "Automated 16-core verified self-play batch"
+          TAG="selfplay-${{ github.run_number }}        
+          gh release create "$TAG" shard_*.jsonl.gz SHA256SUMS.txt summary_*.txt --repo "${{ github.repository }}" --title "Self-Play Batch $TAG" --notes "Automated 16-core verified self-play batch"
