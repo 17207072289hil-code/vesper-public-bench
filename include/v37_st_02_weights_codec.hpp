@@ -22,27 +22,27 @@ constexpr int P11_BKT     = 6;
 constexpr uint32_t V37_WEIGHTS_CRC32 = 0x4811F0EDu;
 constexpr std::size_t V37_WEIGHTS_BYTES = 106136u;
 
-inline alignas(64) float   POL_W1_T[28][64]{};
-inline alignas(64) float   POL_B1_ALIGNED[64]{};
-inline alignas(64) float   POL_W2_ALIGNED[4][64]{};
-inline alignas(64) float   POL_W2_MEAN_ALIGNED[4][64]{};
-inline alignas(64) float   POL_W2_MAX_ALIGNED[4][64]{};
-inline alignas(64) float   POL_U_MEAN_ALIGNED[16][64]{};
-inline alignas(64) float   POL_U_MAX_ALIGNED[16][64]{};
-inline alignas(64) float   POL_B_U_ALIGNED[16]{};
-inline alignas(64) float   POL_V_OUT_ALIGNED[16][64]{};
+alignas(64) inline float   POL_W1_T[28][64]{};
+alignas(64) inline float   POL_B1_ALIGNED[64]{};
+alignas(64) inline float   POL_W2_ALIGNED[4][64]{};
+alignas(64) inline float   POL_W2_MEAN_ALIGNED[4][64]{};
+alignas(64) inline float   POL_W2_MAX_ALIGNED[4][64]{};
+alignas(64) inline float   POL_U_MEAN_ALIGNED[16][64]{};
+alignas(64) inline float   POL_U_MAX_ALIGNED[16][64]{};
+alignas(64) inline float   POL_B_U_ALIGNED[16]{};
+alignas(64) inline float   POL_V_OUT_ALIGNED[16][64]{};
 
-inline alignas(32) int8_t  P11_W_SP[464][128]{};
-inline alignas(32) int16_t P11_B_SP[128]{};
-inline alignas(32) int16_t P11_W_PSQT[464][6]{};
-inline alignas(32) int8_t  P11_W_SC1[32][48]{};
-inline alignas(32) int32_t P11_B_SC1_ADJ[32]{};
-inline alignas(64) int8_t  P12_W2A[96][96]{};
-inline alignas(64) int32_t P12_B2A[96]{};
-inline alignas(64) int8_t  P11_W2[64][96]{};
-inline alignas(32) int32_t P11_B2[64]{};
-inline alignas(32) int8_t  P11_W3[6][64]{};
-inline alignas(32) int32_t P11_B3[6]{};
+alignas(32) inline int8_t  P11_W_SP[464][128]{};
+alignas(32) inline int16_t P11_B_SP[128]{};
+alignas(32) inline int16_t P11_W_PSQT[464][6]{};
+alignas(32) inline int8_t  P11_W_SC1[32][48]{};
+alignas(32) inline int32_t P11_B_SC1_ADJ[32]{};
+alignas(64) inline int8_t  P12_W2A[96][96]{};
+alignas(64) inline int32_t P12_B2A[96]{};
+alignas(64) inline int8_t  P11_W2[64][96]{};
+alignas(32) inline int32_t P11_B2[64]{};
+alignas(32) inline int8_t  P11_W3[6][64]{};
+alignas(32) inline int32_t P11_B3[6]{};
 
 inline uint32_t v37_crc32(const uint8_t* data, std::size_t n) noexcept {
     uint32_t c = 0xFFFFFFFFu;
