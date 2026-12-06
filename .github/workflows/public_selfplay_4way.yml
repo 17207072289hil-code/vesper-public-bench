@@ -4,14 +4,26 @@ on:
     inputs:
       games_per_shard:
         description: "Games per shard (4 shards total)"
-        default: "50000"
+        default: "42000"
         required: true
+      mode:
+        description: "Run mode: selfplay | deep_relabel | cloud_train"
+        default: "selfplay"
+        required: false
+      nodes:
+        description: "MCTS nodes per move for deep_relabel (e.g. 8192)"
+        default: "1024"
+        required: false
+      extra_args:
+        description: "Optional extra arguments for scripts/cloud_dispatch.sh"
+        default: ""
+        required: false
 permissions:
   contents: write
 jobs:
   selfplay_4way:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       max-parallel: 4
@@ -19,26 +31,32 @@ jobs:
         shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
-      - name: Compile and Run 4-Core Self-Play
+      - name: Run Cloud Compute Job
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          g++ -O3 -std=c++20 -march=native -Wall -Wextra -Werror -pthread -Iinclude src/public_selfplay_bench.cpp -o public_selfplay
-          SEED=$((2026120500 + ${{ matrix.shard }}))
-          ./public_selfplay --games "${{ inputs.games_per_shard }}" --seed "$SEED" --out "shard_${{ matrix.shard }}.jsonl" | tee "summary_${{ matrix.shard }}.txt"
-          gzip -6 "shard_${{ matrix.shard }}.jsonl"
-          sha256sum "shard_${{ matrix.shard }}.jsonl.gz" > "shard_${{ matrix.shard }}.sha256"
-          cat "summary_${{ matrix.shard }}.txt" >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p out_pkg
+          MODE="${{ inputs.mode }}"
+          if [ -z "$MODE" ]; then MODE="selfplay"; fi
+          if [ "$MODE" != "selfplay" ] && [ -f scripts/cloud_dispatch.sh ]; then
+            bash scripts/cloud_dispatch.sh "$MODE" "${{ matrix.shard }}" "${{ inputs.games_per_shard }}" "${{ inputs.nodes }}" "${{ inputs.extra_args }}"
+          else
+            g++ -O3 -std=c++20 -march=native -Wall -Wextra -Werror -pthread -Iinclude src/public_selfplay_bench.cpp -o public_selfplay
+            SEED=$((2026120500 + ${{ matrix.shard }}))
+            ./public_selfplay --games "${{ inputs.games_per_shard }}" --seed "$SEED" --out "out_pkg/shard_${{ matrix.shard }}.jsonl" | tee "out_pkg/summary_${{ matrix.shard }}.txt"
+            gzip -6 "out_pkg/shard_${{ matrix.shard }}.jsonl"
+            (cd out_pkg && sha256sum "shard_${{ matrix.shard }}.jsonl.gz" > "shard_${{ matrix.shard }}.sha256")
+            cat "out_pkg/summary_${{ matrix.shard }}.txt" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: selfplay-shard-${{ matrix.shard }}
-          path: |
-            shard_${{ matrix.shard }}.jsonl.gz
-            shard_${{ matrix.shard }}.sha256
-            summary_${{ matrix.shard }}.txt
+          path: out_pkg/*
           retention-days: 7
   publish_release:
     needs: [selfplay_4way]
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -50,6 +68,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd release_pkg
-          cat shard_*.sha256 > SHA256SUMS.txt
-          TAG="selfplay-${{ github.run_number }}"
-          gh release create "$TAG" shard_*.jsonl.gz SHA256SUMS.txt summary_*.txt --repo "${{ github.repository }}" --title "Self-Play Batch $TAG" --notes "Automated 16-core verified self-play batch"
+          shopt -s nullglob
+          if compgen -G "*.sha256" > /dev/null; then
+            cat *.sha256 > SHA256SUMS.txt
+          else
+            sha256sum * > SHA256SUMS.txt
+          fi
+          MODE="${{ inputs.mode }}"
+          if [ -z "$MODE" ]; then MODE="selfplay"; fi
+          TAG="${MODE}-${{ github.run_number }}"
+          FILES=()
+          for f in *; do
+            if [ -f "$f" ] && [[ "$f" != *.sha256 ]]; then
+              FILES+=("$f")
+            fi
+          done
+          gh release create "$TAG" "${FILES[@]}" --repo "${{ github.repository }}" --title "Vesper Cloud Batch $TAG" --notes "Automated 16-core verified batch (mode=$MODE, nodes=${{ inputs.nodes }})"
