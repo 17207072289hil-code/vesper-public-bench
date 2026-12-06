@@ -103,6 +103,7 @@ struct FixedNodeSearchResult {
     float root_nn = 0.5f;
     uint32_t nodes_done = 0u;
     std::array<float, NUM_ACTIONS> policy{};
+    std::array<float, NUM_ACTIONS> opp_policy{};
 };
 
 inline int sample_from_policy(const std::array<float, NUM_ACTIONS>& pol, SplitMix64& rng) noexcept {
@@ -133,9 +134,21 @@ public:
     std::vector<CompactLeaf>   leaves;
     std::vector<ExpandedStats> exps;
     std::vector<SparseEdge>    edges;
+    int leaves_cap = MAX_LEAVES_POOL;
+    int exps_cap   = MAX_EXP_POOL;
+    int edges_cap  = MAX_EDGES_POOL;
     int leaf_cnt = 0;
     int exp_cnt  = 0;
     int edge_cnt = 0;
+
+    void ensure_capacity(uint32_t node_budget) {
+        const int req_leaves = std::max(MAX_LEAVES_POOL, static_cast<int>(node_budget) * 2 + 512);
+        const int req_exps   = std::max(MAX_EXP_POOL,    static_cast<int>(node_budget) + 512);
+        const int req_edges  = std::max(MAX_EDGES_POOL,  static_cast<int>(node_budget) * 8 + 2048);
+        if (req_leaves > leaves_cap) { leaves.resize(static_cast<std::size_t>(req_leaves)); leaves_cap = req_leaves; }
+        if (req_exps   > exps_cap)   { exps.resize(static_cast<std::size_t>(req_exps));     exps_cap   = req_exps; }
+        if (req_edges  > edges_cap)  { edges.resize(static_cast<std::size_t>(req_edges));   edges_cap  = req_edges; }
+    }
 
     int32_t root_v0[10]{};
     float   root_w0[10]{};
@@ -282,16 +295,19 @@ public:
                             int temp_turns, SplitMix64& srng, FixedNodeSearchResult& out) {
         out = FixedNodeSearchResult{};
         out.policy.fill(0.0f);
+        out.opp_policy.fill(0.0f);
 
         out.root_nn = eval_prob_cached(root, false);
         if (root.terminal != 0) {
             out.root_q = terminal_value_p0(root);
             out.chosen_action = ACT_SHIELD;
             out.policy[ACT_SHIELD] = 1.0f;
+            out.opp_policy[ACT_SHIELD] = 1.0f;
             out.nodes_done = 0u;
             return;
         }
 
+        ensure_capacity(node_budget);
         reset_tree();
         const int root_eid = expand_node(0, root, true);
         const int n0 = static_cast<int>(exps[root_eid].n0);
@@ -301,6 +317,16 @@ public:
             out.chosen_action = act;
             out.root_q = out.root_nn;
             out.policy[act] = 1.0f;
+            float p1_sum = 0.0f;
+            for (int j = 0; j < n1; ++j) p1_sum += static_cast<float>(exps[root_eid].p1[j]);
+            for (int j = 0; j < n1; ++j) {
+                const int a1 = static_cast<int>(exps[root_eid].get_a1(j));
+                if (a1 >= 0 && a1 < NUM_ACTIONS) {
+                    out.opp_policy[a1] += (p1_sum > 0.0f)
+                        ? (static_cast<float>(exps[root_eid].p1[j]) / p1_sum)
+                        : (1.0f / static_cast<float>(std::max(1, n1)));
+                }
+            }
             out.nodes_done = 1u;
             return;
         }
@@ -339,9 +365,9 @@ public:
         uint32_t iters = 0u;
         const uint32_t target = std::max<uint32_t>(1u, node_budget);
         while (iters < target) {
-            if (__builtin_expect(leaf_cnt >= MAX_LEAVES_POOL - 24 ||
-                                 exp_cnt >= MAX_EXP_POOL - 24 ||
-                                 edge_cnt >= MAX_EDGES_POOL - 256, 0)) {
+            if (__builtin_expect(leaf_cnt >= leaves_cap - 24 ||
+                                 exp_cnt >= exps_cap - 24 ||
+                                 edge_cnt >= edges_cap - 256, 0)) {
                 break;
             }
             ++iters;
@@ -531,8 +557,11 @@ public:
             : out.root_nn;
 
         float visit_pi[10]{};
+        float visit_pi1[10]{};
         int total_v0 = 0;
+        int total_v1 = 0;
         for (int i = 0; i < n0; ++i) total_v0 += root_v0[i];
+        for (int j = 0; j < n1; ++j) total_v1 += root_v1[j];
         if (total_v0 > 0) {
             const float inv_tv = 1.0f / static_cast<float>(total_v0);
             for (int i = 0; i < n0; ++i) visit_pi[i] = static_cast<float>(root_v0[i]) * inv_tv;
@@ -540,8 +569,16 @@ public:
             const float inv_n0 = 1.0f / static_cast<float>(n0);
             for (int i = 0; i < n0; ++i) visit_pi[i] = inv_n0;
         }
+        if (total_v1 > 0) {
+            const float inv_tv1 = 1.0f / static_cast<float>(total_v1);
+            for (int j = 0; j < n1; ++j) visit_pi1[j] = static_cast<float>(root_v1[j]) * inv_tv1;
+        } else if (n1 > 0) {
+            const float inv_n1 = 1.0f / static_cast<float>(n1);
+            for (int j = 0; j < n1; ++j) visit_pi1[j] = inv_n1;
+        }
 
         float final_pi[10]{};
+        float final_pi1[10]{};
         float final_q = root_mean;
 
         if (is_deep && n0 > 1 && n1 > 1 && total_v0 >= 32) {
@@ -569,13 +606,26 @@ public:
             if (psum > 1e-8f) {
                 for (int i = 0; i < n0; ++i) final_pi[i] /= psum;
             }
+            float psum1 = 0.0f;
+            for (int j = 0; j < n1; ++j) {
+                final_pi1[j] = 0.65f * visit_pi1[j] + 0.35f * std::max(0.0f, nash_p1[j]);
+                psum1 += final_pi1[j];
+            }
+            if (psum1 > 1e-8f) {
+                for (int j = 0; j < n1; ++j) final_pi1[j] /= psum1;
+            }
         } else {
             for (int i = 0; i < n0; ++i) final_pi[i] = visit_pi[i];
+            for (int j = 0; j < n1; ++j) final_pi1[j] = visit_pi1[j];
         }
 
         for (int i = 0; i < n0; ++i) {
             const int act = static_cast<int>(exps[root_eid].get_a0(i));
             if (act >= 0 && act < NUM_ACTIONS) out.policy[act] += final_pi[i];
+        }
+        for (int j = 0; j < n1; ++j) {
+            const int act1 = static_cast<int>(exps[root_eid].get_a1(j));
+            if (act1 >= 0 && act1 < NUM_ACTIONS) out.opp_policy[act1] += final_pi1[j];
         }
 
         // Action selection: temperature sampling in opening, sharpened play afterward

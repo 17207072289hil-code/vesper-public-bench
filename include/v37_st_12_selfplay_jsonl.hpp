@@ -389,8 +389,8 @@ inline bool parse_cli(int argc, char** argv, SelfplayConfig& cfg) {
         } else if (a == "--threads") {
             const char* v = need("--threads"); if (!v) return false;
             cfg.threads = std::atoi(v);
-        } else if (a == "--deep-nodes") {
-            const char* v = need("--deep-nodes"); if (!v) return false;
+        } else if (a == "--deep-nodes" || a == "--nodes") {
+            const char* v = need(a.c_str()); if (!v) return false;
             cfg.deep_nodes = static_cast<uint32_t>(std::strtoul(v, nullptr, 10));
         } else if (a == "--fast-nodes") {
             const char* v = need("--fast-nodes"); if (!v) return false;
