@@ -8,6 +8,7 @@ SHARD="${2:-1}"
 GAMES="${3:-200}"
 NODES="${4:-8192}"
 EXTRA_ARGS="${5:-}"
+RUN_NO="${GITHUB_RUN_NUMBER:-0}"
 
 mkdir -p out_pkg
 rm -rf out_pkg/*
@@ -20,10 +21,10 @@ fi
 
 case "$MODE" in
   deep_relabel)
-    echo "[cloud_dispatch] mode=deep_relabel shard=${SHARD} games=${GAMES} nodes=${NODES}"
+    echo "[cloud_dispatch] mode=deep_relabel run=${RUN_NO} shard=${SHARD} games=${GAMES} nodes=${NODES}"
     g++ -O3 -std=c++20 -march=native -Wall -Wextra -Werror -pthread -Iinclude \
       src/public_deep_teacher.cpp -o public_deep_teacher
-    SEED=$((2026120600 + SHARD))
+    SEED=$((2026120600 + RUN_NO * 100 + SHARD))
     RAW_OUT="out_pkg/deep_${NODES}n_shard_${SHARD}.jsonl"
     ./public_deep_teacher \
       --nodes "${NODES}" \
@@ -44,7 +45,7 @@ case "$MODE" in
     ;;
 
   cloud_train)
-    echo "[cloud_dispatch] mode=cloud_train shard=${SHARD} games=${GAMES} nodes=${NODES}"
+    echo "[cloud_dispatch] mode=cloud_train run=${RUN_NO} shard=${SHARD} games=${GAMES} nodes=${NODES}"
     mkdir -p train_data
     TAG="${TRAIN_RELEASE_TAG:-}"
     REPO="${GITHUB_REPOSITORY:-}"
@@ -96,10 +97,10 @@ case "$MODE" in
     ;;
 
   selfplay)
-    echo "[cloud_dispatch] mode=selfplay shard=${SHARD} games=${GAMES} nodes=${NODES}"
+    echo "[cloud_dispatch] mode=selfplay run=${RUN_NO} shard=${SHARD} games=${GAMES} nodes=${NODES}"
     g++ -O3 -std=c++20 -march=native -Wall -Wextra -Werror -pthread -Iinclude \
       src/public_selfplay_bench.cpp -o public_selfplay
-    SEED=$((2026120500 + SHARD))
+    SEED=$((2026120500 + RUN_NO * 100 + SHARD))
     RAW_OUT="out_pkg/shard_${SHARD}.jsonl"
     ./public_selfplay \
       --games "${GAMES}" \
