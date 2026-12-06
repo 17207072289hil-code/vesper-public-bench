@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Generic Public Cloud Dispatch Entrypoint (deep_relabel / cloud_train / selfplay)
+# Generic Public Cloud Dispatch Entrypoint (deep_relabel / cloud_train / selfplay / boomerang)
 # Usage: bash scripts/cloud_dispatch.sh "$MODE" "$SHARD" "$GAMES" "$NODES" "$EXTRA_ARGS"
 set -euo pipefail
 
@@ -12,6 +12,17 @@ RUN_NO="${GITHUB_RUN_NUMBER:-0}"
 
 mkdir -p out_pkg
 rm -rf out_pkg/*
+
+if [[ "$EXTRA_ARGS" == *"--boomerang"* ]]; then
+  echo "[cloud_dispatch] routing to sanitized boomerang MIT cloud runner: run=${RUN_NO} wave=${NODES} shard=${SHARD} games=${GAMES}"
+  export MODE="nnue_sample"
+  export GAMES_PER_SHARD="${GAMES}"
+  export WAVE_ID="${NODES}"
+  export SHARD="${SHARD}"
+  export RUN_NO="${RUN_NO}"
+  chmod +x scripts/boomerang_cloud_run.sh
+  exec bash scripts/boomerang_cloud_run.sh
+fi
 
 EXTRA_ARR=()
 if [[ -n "$EXTRA_ARGS" ]]; then
