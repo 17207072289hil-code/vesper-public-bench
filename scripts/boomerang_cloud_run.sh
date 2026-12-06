@@ -5,14 +5,14 @@ set -euo pipefail
 # Only uses upstream MIT repo (chen-006/meow-ai-arena) official bots & dart.hpp.
 # Zero private source code, zero credentials, zero personal data.
 
-MODE="${MODE:-nnue_sample}"
-GAMES_PER_SHARD="${GAMES_PER_SHARD:-240}"
-WAVE_ID="${WAVE_ID:-1}"
-SHARD="${SHARD:-1}"
-RUN_NO="${RUN_NO:-1}"
+export MODE="${MODE:-nnue_sample}"
+export GAMES_PER_SHARD="${GAMES_PER_SHARD:-240}"
+export WAVE_ID="${WAVE_ID:-1}"
+export SHARD="${SHARD:-1}"
+export RUN_NO="${RUN_NO:-1}"
 
 GLOBAL_SHARD=$(( (WAVE_ID - 1) * 4 + SHARD ))
-BASE_SEED=$(( 2026120600 + RUN_NO * 1000 + GLOBAL_SHARD * 100 ))
+export BASE_SEED=$(( 2026120600 + RUN_NO * 1000 + GLOBAL_SHARD * 100 ))
 
 mkdir -p work out_pkg
 
@@ -52,6 +52,7 @@ ls -lh work/bots_bin/
 echo "=== [3/4] Compiling sanitized 32D feature sampler & match runner ==="
 cat << 'EOF' > work/cloud_sampler.cpp
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -368,4 +369,10 @@ with open(f"out_pkg/summary_w{wave_id}_s{shard}.json", "w") as f:
     json.dump(summary, f, indent=2)
 print(f"SHARD DONE: games={summary['games_run']}, samples={total_samples}")
 PYEOF
+(
+  cd out_pkg
+  if [[ -f "mit_samples_w${WAVE_ID}_s${SHARD}.bin.gz" ]]; then
+    sha256sum "mit_samples_w${WAVE_ID}_s${SHARD}.bin.gz" > "mit_samples_w${WAVE_ID}_s${SHARD}.sha256"
+  fi
+)
 ls -lh out_pkg/
